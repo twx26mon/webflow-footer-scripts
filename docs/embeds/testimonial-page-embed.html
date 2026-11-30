@@ -25,10 +25,35 @@
   .twx-tm-title { margin: 0 0 28px; font-family: Oswald, sans-serif; font-size: 40px; line-height: 1.15; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: #fff; }
   .twx-tm-title span { color: #C2934A; }
 
-  /* Card: video left, words right */
-  .twx-tm-card { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 48px; align-items: start; }
-  .twx-tm-video { position: relative; width: 100%; aspect-ratio: 9 / 16; background: #050505; border: 1px solid #2A2A2A; overflow: hidden; }
+  /* Media row (desktop): Facebook video, wear photos and end-of-life clip,
+     always exactly the same height. How: each item's flex-grow equals its
+     width/height ratio (9:16 video/clip = 0.5625, 3:4 photo = 0.75) from a
+     zero basis, so widths split in proportion and every item is equally tall. */
+  .twx-tm-media { display: flex; gap: 16px; align-items: flex-start; max-width: 90rem; }
+  .twx-tm-video, .twx-tm-clip { flex: 0.5625 1 0; aspect-ratio: 9 / 16; }
+  .twx-tm-media .twx-tm-photo { flex: 0.75 1 0; aspect-ratio: 3 / 4; }
   .twx-tm-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* Every tile: dark frame, caption sits on the bottom of the tile */
+  .twx-tm-video, .twx-tm-shot { position: relative; display: block; min-width: 0; overflow: hidden; background: #050505; border: 1px solid #2A2A2A; text-decoration: none; }
+  .twx-tm-shot img, .twx-tm-shot video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .twx-tm-shot img { transition: transform .3s; }
+  a.twx-tm-shot:hover img, a.twx-tm-shot:focus-visible img { transform: scale(1.03); }
+  .twx-tm-tag { position: absolute; left: 0; bottom: 0; right: 0; margin: 0; padding: 28px 14px 12px; background: linear-gradient(to top, rgba(5,5,5,.9), rgba(5,5,5,0)); color: #fff; font-family: Oswald, sans-serif; font-size: 16px; line-height: 1.25; text-transform: uppercase; letter-spacing: .5px; pointer-events: none; }
+  .twx-tm-tag strong { color: #C2934A; font-weight: 500; }
+  @media (prefers-reduced-motion: reduce) { .twx-tm-shot img { transition: none; } }
+
+  /* "How they wear" bar under the media row */
+  .twx-tm-wear { max-width: 90rem; margin: 16px 0 40px; padding: 18px 24px; background: #1A1A1A; border: 1px solid #2A2A2A; border-left: 4px solid #C2934A; display: flex; align-items: baseline; gap: 8px 20px; flex-wrap: wrap; }
+  .twx-tm-wear-title { margin: 0; color: #C2934A; font-family: Oswald, sans-serif; font-size: 22px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .twx-tm-wear-text { margin: 0; flex: 1 1 320px; color: #d0d0d0; font-size: 16px; line-height: 1.6; }
+
+  /* Tablet + mobile: video on its own, then photos in a pair, then the clip */
+  @media (max-width: 991px) {
+    .twx-tm-media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .twx-tm-video, .twx-tm-clip { grid-column: 1 / -1; width: 100%; max-width: 360px; margin: 0 auto; }
+    .twx-tm-media .twx-tm-photo { aspect-ratio: 3 / 4; }
+  }
 
   .twx-tm-stats { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0 0 24px; padding: 0 0 20px; border-bottom: 1px solid #2A2A2A; }
   .twx-tm-stat strong { display: block; color: #C2934A; font-family: Oswald, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 500; }
@@ -104,8 +129,11 @@
     .twx-tm-cta-text { font-size: 20px; }
     .twx-tm-btn { width: 100%; text-align: center; }
     .twx-tm-title { font-size: 26px; margin-bottom: 20px; }
-    .twx-tm-card { grid-template-columns: 1fr; gap: 24px; }
-    .twx-tm-video { max-width: 360px; margin: 0 auto; }
+    .twx-tm-media { gap: 10px; }
+    .twx-tm-wear { margin: 12px 0 28px; padding: 16px; }
+    .twx-tm-wear-title { font-size: 20px; }
+    .twx-tm-wear-text { font-size: 15px; flex-basis: 100%; }
+    .twx-tm-tag { font-size: 14px; padding: 22px 10px 8px; }
     .twx-tm-stat strong { font-size: 26px; }
     .twx-tm-stat span { font-size: 12px; }
     .twx-tm-quote p { font-size: 16px; }
@@ -126,14 +154,42 @@
   <h2 class="twx-tm-title"><span>Tillageworx Taipans</span> for Vaderstad TopDown</h2>
 
   <article class="twx-tm-card">
-    <div class="twx-tm-video">
-      <iframe
-        src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1159648146998160%2F&show_text=false&width=360"
-        title="Neil Costello on Tillageworx Taipan 50/80 points (Facebook video)"
-        loading="lazy"
-        scrolling="no"
-        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-        allowfullscreen></iframe>
+    <div class="twx-tm-media">
+      <div class="twx-tm-video">
+        <iframe
+          src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1159648146998160%2F&show_text=false&width=500"
+          title="Neil Costello on Tillageworx Taipan 50/80 points (Facebook video)"
+          loading="lazy"
+          scrolling="no"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+
+      <a class="twx-tm-shot twx-tm-photo" href="https://cdn.prod.website-files.com/66d63ea0daba120c89d41870/6b0d26d91729cbe708906ad6_Taipan5080-wear-1.jpeg" target="_blank" rel="noopener" aria-label="Open photo after about 250 hectares full size">
+        <img src="https://cdn.prod.website-files.com/66d63ea0daba120c89d41870/6b0d26d91729cbe708906ad6_Taipan5080-wear-1.jpeg"
+             alt="Taipan 50/80 point after about 250 hectares, body still full width" width="1500" height="2000" loading="lazy" decoding="async">
+        <span class="twx-tm-tag"><strong>After ~250 ha</strong></span>
+      </a>
+
+      <a class="twx-tm-shot twx-tm-photo" href="https://cdn.prod.website-files.com/66d63ea0daba120c89d41870/6b0d26d936059f421232c801_Taipan5080-wear-2.jpeg" target="_blank" rel="noopener" aria-label="Open mid-life photo full size">
+        <img src="https://cdn.prod.website-files.com/66d63ea0daba120c89d41870/6b0d26d936059f421232c801_Taipan5080-wear-2.jpeg"
+             alt="Taipan 50/80 point at mid-life, recessed tungsten blocks on the upper face holding the body width" width="1500" height="2000" loading="lazy" decoding="async">
+        <span class="twx-tm-tag"><strong>Mid-life</strong></span>
+      </a>
+
+      <!-- Silent looping clip. Hosted in the GitHub repo (assets/) and served by
+           jsDelivr, pinned to the commit that added it. -->
+      <div class="twx-tm-shot twx-tm-clip">
+        <video src="https://cdn.jsdelivr.net/gh/twx26mon/webflow-footer-scripts@57cf7b1/assets/taipan50-80-wear-4.mp4"
+               autoplay muted loop playsinline preload="metadata"
+               aria-label="Short clip of a Taipan 50/80 point at end of life after 1,600 hectares"></video>
+        <span class="twx-tm-tag"><strong>End of life</strong> &middot; 1,600 ha</span>
+      </div>
+    </div>
+
+    <div class="twx-tm-wear">
+      <h3 class="twx-tm-wear-title">How they wear</h3>
+      <p class="twx-tm-wear-text">Recessed tungsten blocks on the upper face, strategically placed to prevent the upper body wearing around the tine.</p>
     </div>
 
     <div class="twx-tm-body">
@@ -155,4 +211,17 @@
       </div>
     </div>
   </article>
+
+  <script>
+    // People who ask their device for less motion get the clip paused, with
+    // controls so they can play it themselves.
+    (function () {
+      if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.querySelectorAll('.twx-tm-clip video').forEach(function (v) {
+        v.removeAttribute('autoplay');
+        v.pause();
+        v.controls = true;
+      });
+    })();
+  </script>
 </section>
