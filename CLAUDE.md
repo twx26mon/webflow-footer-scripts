@@ -1,7 +1,7 @@
 # Tillageworx Website Scripts - Claude Code brief
 
 > **Repo: `webflow-footer-scripts` (public website code). Folder: `C:\dev\webflow-footer-scripts`. Branches: `main` (live), `staging` (test).**
-> Updated 24 Nov 2026. Detailed reference: `docs/reference.md`. Look and wording: `docs/brand.md`.
+> Updated 1 Dec 2026. Detailed reference: `docs/reference.md`. Look and wording: `docs/brand.md`.
 
 ## Wrong-window check (do this first, every session)
 This repo is ONLY the JS/CSS injected into the public Webflow site www.tillageworx.com.au: `global-footer.js`, `global-styles.css`.
@@ -58,12 +58,13 @@ Follow `docs/brand.md`: gold `#C2934A`, black backgrounds, "Customer Accounts" w
 - Don't use the dead `code-embed-6`; cart panel is JS-created.
 
 ## Current priorities
-0. `/get-a-quote` form (`initGetQuoteForm()`, 1 Dec 2026): on `staging`, not yet live; same commit fixes the quote-review T&C link (`/terms-conditions`). Worker handling of `form: 'quote'` is deployed (portal `b9eeba1`). Next: test on Webflow preview, then Moni's yes for `main`. Separate follow-up (portal window): cart quote and member order emails should say "QUOTE REQUEST" (`snapshot: WEBFLOW`) or "ORDER" (`PORTAL`).
+0. Portal follow-up (portal window): cart quote and member order emails both need clear labels, "QUOTE REQUEST" (`snapshot: WEBFLOW`) or "ORDER" (`PORTAL`). Check whether the portal app also sends either value.
 1. Watch for spam now that Webflow form notifications are off. If spam arrives via Worker emails, add Cloudflare Turnstile (portal window). Portal follow-up: `/testimonial-form` should 400 on a malformed email instead of 500 (see reference gotchas).
 2. Housekeeping: delete disabled `code-embed-6` in Webflow Designer; add inline `<style>` for the mobile info-header flash (see reference); delete old `ON SALE` Switch field on Parts CMS (Webflow refused: "used in bindings", look for a leftover in a Brands template code-embed); add `.gitignore`; remove stray file from folder.
 3. Backlog: cart-abandonment alert (needs Cloudflare KV + Cron, design in portal `docs/reference.md`).
 
 ## Recently shipped (3-4 lines each)
+- `/get-a-quote` form live, 1 Dec 2026 (`a738f25`). `initGetQuoteForm()` builds it in JS; brand/model/size from the CMS machine lists. Posts `form: 'quote'` to `/contact-form` (portal `b9eeba1`). Also fixed the quote-review T&C link (`/terms-conditions`).
 - Testimonial page + all forms via Worker, 24 Nov 2026 (`ebdbdd0`). `/testimonial` embed (source `docs/embeds/testimonial-page-embed.html`), `initTestimonialFormSubmit()` → `/testimonial-form`, dealer popup live. Webflow Email Notifications + Zoho Flow removed from form "Send to" to stop bot spam that bypassed the page.
 - Order confirmation pricing fix, 9 Sep 2026 (`computeCartPricing()` shared by both order screens).
 - On Sale / New Price display, 9 Sep 2026 (member-only crossed-out price + gold badge).
