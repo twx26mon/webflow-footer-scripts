@@ -985,6 +985,243 @@
     }, true);
   }
 
+  // Quote request form on /get-a-quote. Built here in JS (nothing to add in
+  // Webflow) and placed beside the heading. It is deliberately NOT inside a
+  // .w-form, so Webflow's native form handling never touches it. Brand, model
+  // and size options come from the same hidden CMS lists the machine wizard
+  // uses, so machines added in the Webflow CMS appear here automatically.
+  // Sends to the Worker's /contact-form route with form: 'quote'.
+  function initGetQuoteForm() {
+    if (!/^\/get-a-quote\/?$/.test(window.location.pathname)) return;
+    var section = document.querySelector('section.hero-pages');
+    if (!section || document.getElementById('twx-quote-form')) return;
+
+    var OTHER = '__other__';       // brand not in the list
+    var UNLISTED = '__unlisted__'; // model or size not in the list
+
+    // machines = { brand: { modelName: [sizes] } }
+    var machines = Object.create(null);
+    var sizesByModel = Object.create(null);
+    document.querySelectorAll('.config-data-item .config-data-payload').forEach(function (el) {
+      var model = (el.dataset.modelName || '').trim();
+      var size = (el.dataset.size || '').trim();
+      if (!model || !size) return;
+      var list = sizesByModel[model] || (sizesByModel[model] = []);
+      if (list.indexOf(size) === -1) list.push(size); // CMS has some doubles
+    });
+    document.querySelectorAll('.wizard-model-item .model-data-payload').forEach(function (el) {
+      var brand = (el.dataset.brand || '').trim();
+      var model = (el.dataset.name || '').trim();
+      if (!brand || !model) return;
+      if (!machines[brand]) machines[brand] = Object.create(null);
+      machines[brand][model] = (sizesByModel[model] || []).slice().sort(function (a, b) {
+        return (parseFloat(a) || 0) - (parseFloat(b) || 0) || a.localeCompare(b);
+      });
+    });
+
+    var panel = document.createElement('div');
+    panel.className = 'hero-pages-left twx-gaq twx-form-panel';
+    panel.innerHTML = [
+      '<form id="twx-quote-form" class="twx-form" novalidate>',
+      '  <div class="twx-gaq-row">',
+      '    <div><label for="gaq-first">First Name *</label>',
+      '      <input id="gaq-first" type="text" maxlength="100" autocomplete="given-name"></div>',
+      '    <div><label for="gaq-last">Last Name</label>',
+      '      <input id="gaq-last" type="text" maxlength="100" autocomplete="family-name"></div>',
+      '  </div>',
+      '  <div><label for="gaq-business">Business Name</label>',
+      '    <input id="gaq-business" type="text" maxlength="150" autocomplete="organization"></div>',
+      '  <div class="twx-gaq-row">',
+      '    <div><label for="gaq-email">Email Address *</label>',
+      '      <input id="gaq-email" type="email" maxlength="200" autocomplete="email"></div>',
+      '    <div><label for="gaq-phone">Phone Number</label>',
+      '      <input id="gaq-phone" type="tel" maxlength="30" autocomplete="tel"></div>',
+      '  </div>',
+      '  <div class="twx-gaq-row">',
+      '    <div><label for="gaq-postcode">Delivery Postcode *</label>',
+      '      <input id="gaq-postcode" type="text" inputmode="numeric" maxlength="4" autocomplete="postal-code"></div>',
+      '    <div><label for="gaq-brand">Brand *</label>',
+      '      <select id="gaq-brand"></select>',
+      '      <input id="gaq-brand-text" type="text" maxlength="100" placeholder="Type your brand" aria-label="Type your brand" hidden></div>',
+      '  </div>',
+      '  <div class="twx-gaq-row">',
+      '    <div><label for="gaq-model">Model</label>',
+      '      <select id="gaq-model"></select>',
+      '      <input id="gaq-model-text" type="text" maxlength="100" placeholder="Type your model" aria-label="Type your model" hidden></div>',
+      '    <div><label for="gaq-size">Size</label>',
+      '      <select id="gaq-size"></select>',
+      '      <input id="gaq-size-text" type="text" maxlength="50" placeholder="Type your size, e.g. 6m" aria-label="Type your size" hidden></div>',
+      '  </div>',
+      '  <div><label for="gaq-message">Message</label>',
+      '    <textarea id="gaq-message" maxlength="3000" placeholder="Tell us what parts you need"></textarea></div>',
+      '  <div class="twx-gaq-terms">',
+      '    <input id="gaq-terms" type="checkbox">',
+      '    <label for="gaq-terms">I\'ve read and agree to the <a href="/terms-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a>, and consent to Tillageworx contacting me about this request. *</label>',
+      '  </div>',
+      '  <input type="text" name="company_website_url" class="twx-global-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">',
+      '  <div class="twx-msg twx-msg--error" role="alert" hidden></div>',
+      '  <button type="submit">Request a Quote</button>',
+      '</form>',
+    ].join('\n');
+
+    var form = panel.querySelector('form');
+    var field = function (name) { return form.querySelector('#gaq-' + name); };
+    var brandSel = field('brand'), brandText = field('brand-text');
+    var modelSel = field('model'), modelText = field('model-text');
+    var sizeSel = field('size'), sizeText = field('size-text');
+
+    // new Option() sets text safely — CMS values are never treated as HTML
+    function fillSelect(select, placeholder, values, extra) {
+      select.innerHTML = '';
+      select.add(new Option(placeholder, ''));
+      values.forEach(function (v) { select.add(new Option(v, v)); });
+      if (extra) select.add(new Option(extra[0], extra[1]));
+      select.disabled = !values.length && !extra;
+    }
+
+    // Shows either the dropdown, the type-in box, or both
+    function show(select, input, showSelect, showInput) {
+      select.hidden = !showSelect;
+      input.hidden = !showInput;
+      if (!showInput) input.value = '';
+    }
+
+    function updateSizes() {
+      var brand = brandSel.value, model = modelSel.value;
+      if (brand === OTHER || model === UNLISTED) {
+        show(sizeSel, sizeText, false, true);
+        return;
+      }
+      if (!model) {
+        fillSelect(sizeSel, 'Choose a model first', []);
+        show(sizeSel, sizeText, true, false);
+        return;
+      }
+      var sizes = (machines[brand] && machines[brand][model]) || [];
+      if (!sizes.length) {
+        show(sizeSel, sizeText, false, true);
+        return;
+      }
+      fillSelect(sizeSel, 'Select size', sizes, ['Not sure / not listed', UNLISTED]);
+      show(sizeSel, sizeText, true, false);
+    }
+
+    function updateModels() {
+      var brand = brandSel.value;
+      show(brandSel, brandText, true, brand === OTHER);
+      if (brand === OTHER) {
+        fillSelect(modelSel, '', []);
+        show(modelSel, modelText, false, true);
+      } else {
+        if (brand) {
+          var models = Object.keys(machines[brand] || {}).sort(function (a, b) {
+            return a.localeCompare(b, 'en-AU', { numeric: true });
+          });
+          fillSelect(modelSel, 'Select model', models, ['Not sure / not listed', UNLISTED]);
+        } else {
+          fillSelect(modelSel, 'Choose a brand first', []);
+        }
+        show(modelSel, modelText, true, false);
+      }
+      updateSizes();
+    }
+
+    fillSelect(brandSel, 'Select brand', Object.keys(machines).sort(), ['Other', OTHER]);
+    updateModels();
+
+    brandSel.addEventListener('change', updateModels);
+    modelSel.addEventListener('change', function () {
+      show(modelSel, modelText, true, modelSel.value === UNLISTED);
+      updateSizes();
+    });
+    sizeSel.addEventListener('change', function () {
+      show(sizeSel, sizeText, true, sizeSel.value === UNLISTED);
+    });
+
+    // What the customer picked or typed, as plain words for the email
+    function answer(select, input) {
+      var typed = input.value.trim();
+      if (select.value === OTHER) return 'Other: ' + typed;
+      if (select.value === UNLISTED) return typed || 'Not sure / not listed';
+      return select.hidden ? typed : select.value;
+    }
+
+    var errorEl = form.querySelector('.twx-msg--error');
+    var submitBtn = form.querySelector('[type="submit"]');
+
+    function showError(message, el) {
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+      if (el) el.focus();
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (submitBtn.disabled) return;
+      errorEl.hidden = true;
+
+      var honeypot = form.querySelector('.twx-global-honeypot').value;
+      if (honeypot) return; // bot — silently drop
+
+      var val = function (name) { return field(name).value.trim(); };
+
+      if (!val('first')) return showError('Please enter your first name.', field('first'));
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) return showError('Please enter a valid email address.', field('email'));
+      if (!/^\d{4}$/.test(val('postcode'))) return showError('Please enter your 4-digit delivery postcode.', field('postcode'));
+      if (!brandSel.value) return showError('Please select your brand.', brandSel);
+      if (brandSel.value === OTHER && !val('brand-text')) return showError('Please type your brand.', brandText);
+      if (!field('terms').checked) return showError('Please agree to the Terms & Conditions.', field('terms'));
+
+      // Keys appear in the email, so blank optional answers are left out
+      var answers = {
+        'Name': [val('first'), val('last')].filter(Boolean).join(' '),
+        'Business Name': val('business'),
+        'Email': val('email'),
+        'Phone': val('phone'),
+        'Delivery Postcode': val('postcode'),
+        'Brand': answer(brandSel, brandText),
+        'Model': answer(modelSel, modelText),
+        'Size': answer(sizeSel, sizeText),
+        'Message': val('message'),
+        'Agreed to Terms': 'Yes',
+      };
+      var fields = {};
+      Object.keys(answers).forEach(function (key) {
+        if (answers[key]) fields[key] = answers[key];
+      });
+
+      var originalLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'SENDING...';
+
+      fetch('https://twx-zoho-proxy.monica-6b5.workers.dev/contact-form', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ honeypot: honeypot, form: 'quote', fields: fields }),
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error('Quote request submission failed');
+          var done = document.createElement('div');
+          done.className = 'twx-msg';
+          done.setAttribute('role', 'status');
+          done.innerHTML = '<div class="twx-msg-title">Quote requested</div><p></p><p>Questions? Call us on <a href="tel:0861851944">08 6185 1944</a></p>';
+          done.querySelector('p').textContent = 'Thanks ' + val('first') + ', your quote request has been received! We\'ll email you a quote with freight included ASAP.';
+          form.hidden = true;
+          panel.appendChild(done);
+          panel.scrollIntoView({ block: 'center' });
+        })
+        .catch(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
+          showError('Something went wrong. Please try again, or call us on 08 6185 1944.');
+        });
+    });
+
+    section.classList.add('twx-gaq-page');
+    section.appendChild(panel);
+  }
+
   // Run after DOM is ready and after Webflow collection renders
   function init() {
     injectGateStyles();
@@ -1002,6 +1239,7 @@
     initNewsletterFormSubmit();
     initTestimonialFormSubmit();
     initDealerEnquirySubmit();
+    initGetQuoteForm();
 
     // Re-run after Webflow collection list renders (it's async)
     const observer = new MutationObserver(() => {
@@ -3428,7 +3666,7 @@
     tcLbl.style.cssText =
       "margin:0; font-size:13px; color:#ccc; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:normal;";
     tcLbl.innerHTML =
-      'I agree to the <a href="/terms-and-conditions" target="_blank" style="color:#c2934a;">Terms &amp; Conditions</a>';
+      'I agree to the <a href="/terms-conditions" target="_blank" style="color:#c2934a;">Terms &amp; Conditions</a>';
     tcRow.appendChild(tcCb);
     tcRow.appendChild(tcLbl);
     submitBtn.parentNode.insertBefore(tcRow, submitBtn);

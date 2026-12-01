@@ -58,6 +58,7 @@ Follow `docs/brand.md`: gold `#C2934A`, black backgrounds, "Customer Accounts" w
 - Don't use the dead `code-embed-6`; cart panel is JS-created.
 
 ## Current priorities
+0. `/get-a-quote` form (`initGetQuoteForm()`, 1 Dec 2026): on `staging`, not yet live; same commit fixes the quote-review T&C link (`/terms-conditions`). Worker handling of `form: 'quote'` is deployed (portal `b9eeba1`). Next: test on Webflow preview, then Moni's yes for `main`. Separate follow-up (portal window): cart quote and member order emails should say "QUOTE REQUEST" (`snapshot: WEBFLOW`) or "ORDER" (`PORTAL`).
 1. Watch for spam now that Webflow form notifications are off. If spam arrives via Worker emails, add Cloudflare Turnstile (portal window). Portal follow-up: `/testimonial-form` should 400 on a malformed email instead of 500 (see reference gotchas).
 2. Housekeeping: delete disabled `code-embed-6` in Webflow Designer; add inline `<style>` for the mobile info-header flash (see reference); delete old `ON SALE` Switch field on Parts CMS (Webflow refused: "used in bindings", look for a leftover in a Brands template code-embed); add `.gitignore`; remove stray file from folder.
 3. Backlog: cart-abandonment alert (needs Cloudflare KV + Cron, design in portal `docs/reference.md`).
