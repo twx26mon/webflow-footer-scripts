@@ -1773,7 +1773,9 @@
       }
 
       if (!firstNameVal) { showErr("Please enter your first name."); return; }
-      if (!emailVal || !emailVal.includes("@")) { showErr("Please enter a valid email address."); return; }
+      // Needs something@something.something — a bad address can stop Zoho
+      // creating the Sales Order
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { showErr("Please enter a valid email address."); return; }
       if (!postcodeVal || postcodeVal.length < 4) { showErr("Please enter your 4-digit delivery postcode."); return; }
 
       errorEl.style.display = "none";
@@ -3705,8 +3707,10 @@
         g("qr-first-name")?.focus();
         return;
       }
-      if (!emailVal) {
-        showError("Please enter your email address.");
+      // Needs something@something.something — a bad address can stop Zoho
+      // creating the Sales Order
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        showError("Please enter a valid email address.");
         g("qr-email")?.focus();
         return;
       }
