@@ -10,6 +10,36 @@
   width: 5ch !important;
 }
 
+/* Machine finder result rows: same − number + control as the cart, sized to
+   line up with the Add button. The browser's own tiny arrows are hidden. */
+#quote-cart .wiz-result-actions .qty-stepper {
+  height: 34px;
+  margin-left: 0;
+  border-radius: 6px;
+}
+
+#quote-cart .wiz-result-actions .qty-stepper button {
+  min-width: 32px;
+  font-size: 16px;
+}
+
+#quote-cart .wiz-result-actions input.wiz-result-qty {
+  width: 5ch !important;
+  height: auto;
+  margin: 0;
+  padding: 4px !important;
+  border: 0;
+  border-radius: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+#quote-cart input.wiz-result-qty::-webkit-outer-spin-button,
+#quote-cart input.wiz-result-qty::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 /* ── Quote Cart: Qty controls ─────────────────────────────── */
 .qr-qty-controls {
   display: flex;

@@ -2506,7 +2506,7 @@
     addAllBtn.className = "wiz-add-all-btn";
     addAllBtn.textContent = getSession() ? "Add All Items to Order" : "Add All Items to Quote";
     addAllBtn.addEventListener("click", () =>
-      addAllPartsToCart(matchingParts, config, machineContextStr),
+      addAllPartsToCart(matchingParts, machineContextStr),
     );
     DOM.activeStep.appendChild(addAllBtn);
 
@@ -2565,7 +2565,11 @@
           ${priceHtml}
           ${inCart ? `<div style="font-size:0.7em;color:#4caf50;font-weight:bold;">✓ In cart: ${currentQty}</div>` : ""}
           <div class="wiz-result-actions">
-            <input type="number" class="wiz-result-qty" value="${qtyToAdd}" min="1" aria-label="Quantity">
+            <div class="qty-stepper">
+              <button type="button" data-wiz-step="-1" aria-label="Decrease quantity">−</button>
+              <input type="number" class="wiz-result-qty" value="${qtyToAdd}" min="1" max="${CONFIG.MAX_CART_ITEMS}" aria-label="Quantity">
+              <button type="button" data-wiz-step="1" aria-label="Increase quantity">+</button>
+            </div>
             <button type="button" class="${btnClass}">${btnText}</button>
           </div>
         </div>
@@ -2580,20 +2584,32 @@
     DOM.activeStep.appendChild(listDiv);
   }
 
-  function addAllPartsToCart(parts, config, machineContext) {
+  // The quantity showing in a wizard result row's box, kept between 1 and the
+  // cart maximum. Used by both "Add" and "Add All".
+  function readRowQty(row) {
+    const typed = parseInt(row.querySelector(".wiz-result-qty")?.value, 10);
+    return Math.max(1, Math.min(CONFIG.MAX_CART_ITEMS, typed || 1));
+  }
+
+  // Adds every part listed in the wizard using the quantities in the boxes.
+  // Parts already in the cart have no row, so their quantity is left alone.
+  function addAllPartsToCart(parts, machineContext) {
     let addedCount = 0,
       updatedCount = 0;
+    const rows = new Map(
+      Array.from(
+        DOM.activeStep.querySelectorAll(".wiz-result-item"),
+        (row) => [row.dataset.partId, row],
+      ),
+    );
 
     parts.forEach((part) => {
-      let qtyToAdd = 0;
-      if (part.type === "Disc") qtyToAdd = config.qtyDisc;
-      else if (part.type === "Point") qtyToAdd = config.qtyPoint;
-      else if (part.type === "Hardware") qtyToAdd = config.qtyDisc;
-      if (qtyToAdd <= 0) return;
-
+      const row = rows.get(part.id);
       const existing = state.cart.find((item) => item.id === part.id);
+      if (!row && !existing) return;
+      const qtyToAdd = row ? readRowQty(row) : null;
       if (existing) {
-        if (existing.qty !== qtyToAdd) {
+        if (row && existing.qty !== qtyToAdd) {
           existing.qty = qtyToAdd;
           existing.machineContext = machineContext;
           updatedCount++;
@@ -2786,13 +2802,23 @@
       return;
     }
 
+    // − / + on a result row: only changes that row's box. Nothing goes into
+    // the cart until its Add button is clicked.
+    const stepBtn = e.target.closest("[data-wiz-step]");
+    if (stepBtn) {
+      const input = stepBtn.parentElement.querySelector(".wiz-result-qty");
+      const next =
+        (parseInt(input.value, 10) || 0) + Number(stepBtn.dataset.wizStep);
+      input.value = Math.max(1, Math.min(CONFIG.MAX_CART_ITEMS, next));
+      return;
+    }
+
     const addBtn = e.target.closest(".wiz-add-btn");
     if (addBtn) {
       const item = addBtn.closest(".wiz-result-item");
       if (!item) return;
       const partId = item.dataset.partId;
-      const qtyInput = item.querySelector(".wiz-result-qty");
-      const qty = parseInt(qtyInput?.value) || 1;
+      const qty = readRowQty(item);
       const part = indexes.partsById.get(partId);
       if (part) {
         const activeModel = data.modelMenu.find(
