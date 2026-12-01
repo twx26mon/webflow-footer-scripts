@@ -4,6 +4,12 @@
    Load via: <link rel="stylesheet" href="YOUR_RAW_GITHUB_URL">
    ============================================================ */
 
+/* Cart panel quantity box: wide enough to show 3 digits (a Webflow embed
+   sets it to 3ch, which cut 150 off to "15"). The ID outranks that rule. */
+#quote-cart .qty-stepper input.quote-cart-item-qty {
+  width: 5ch !important;
+}
+
 /* ── Quote Cart: Qty controls ─────────────────────────────── */
 .qr-qty-controls {
   display: flex;

@@ -1538,7 +1538,24 @@
       indexes.partsByName.set(part.name.toLowerCase(), part);
     });
 
+    repairCartZohoIds();
     state.dataLoaded = true;
+  }
+
+  // Carts saved in a customer's browser without a Zoho ID (machine wizard bug,
+  // fixed Dec 2026) get it filled in from the CMS part list. Without it the
+  // Worker can't create the Sales Order.
+  function repairCartZohoIds() {
+    let repaired = false;
+    state.cart.forEach((item) => {
+      if (item.zoho_id) return;
+      const zohoId = indexes.partsById.get(item.id)?.zoho_id;
+      if (zohoId) {
+        item.zoho_id = zohoId;
+        repaired = true;
+      }
+    });
+    if (repaired) saveCart();
   }
 
   /* ── Cart persistence ── */
@@ -1582,6 +1599,7 @@
       ) {
         existing.code = partData.code;
       }
+      if (!existing.zoho_id && partData.zoho_id) existing.zoho_id = partData.zoho_id;
 
       if (
         partData.machineContext &&
@@ -1645,24 +1663,24 @@
     if (state.wizState.size) finishWizard();
   }
 
-  function updateCartQuantity(id, deltaOrValue) {
+  // Sets the quantity to exactly this number (what the customer typed, or the
+  // current quantity plus/minus one from the buttons). Anything that isn't a
+  // number leaves the quantity as it was.
+  function setCartQuantity(id, value) {
     const item = state.cart.find((i) => i.id === id);
     if (!item) return;
 
-    if (typeof deltaOrValue === "number" && Math.abs(deltaOrValue) < 100) {
-      item.qty = Math.max(
-        1,
-        Math.min(CONFIG.MAX_CART_ITEMS, item.qty + deltaOrValue),
-      );
-    } else {
-      item.qty = Math.max(
-        1,
-        Math.min(CONFIG.MAX_CART_ITEMS, parseInt(deltaOrValue) || 1),
-      );
-    }
+    const qty = parseInt(value, 10);
+    if (!isNaN(qty))
+      item.qty = Math.max(1, Math.min(CONFIG.MAX_CART_ITEMS, qty));
 
     saveCart();
-    renderCart();
+    renderCart(); // also puts the saved number back in the box
+  }
+
+  function stepCartQuantity(id, step) {
+    const item = state.cart.find((i) => i.id === id);
+    if (item) setCartQuantity(id, (item.qty || 1) + step);
   }
 
   function clearCart() {
@@ -2592,6 +2610,7 @@
           part.code !== part.id
         )
           existing.code = part.code;
+        if (!existing.zoho_id && part.zoho_id) existing.zoho_id = part.zoho_id;
       } else {
         state.cart.push({
           id: part.id,
@@ -2603,6 +2622,7 @@
           image: part.image || "",
           qty: qtyToAdd,
           machineContext,
+          zoho_id: part.zoho_id || "",
         });
         addedCount++;
       }
@@ -2737,16 +2757,15 @@
     if (!item) return;
     const id = item.dataset.id;
     if (e.target.closest(".cart-trash")) removeFromCart(id);
-    else if (e.target.dataset.action === "decrease") updateCartQuantity(id, -1);
-    else if (e.target.dataset.action === "increase") updateCartQuantity(id, 1);
+    else if (e.target.dataset.action === "decrease") stepCartQuantity(id, -1);
+    else if (e.target.dataset.action === "increase") stepCartQuantity(id, 1);
   }
 
   function handleCartItemChange(e) {
     if (!e.target.classList.contains("quote-cart-item-qty")) return;
     const item = e.target.closest(".quote-cart-item");
     if (!item) return;
-    const value = parseInt(e.target.value);
-    updateCartQuantity(item.dataset.id, isNaN(value) ? 1 : value);
+    setCartQuantity(item.dataset.id, e.target.value);
   }
 
   function handleBreadcrumbClick(e) {
@@ -2796,6 +2815,7 @@
             qty,
             image: part.image,
             machineContext,
+            zoho_id: part.zoho_id || "",
           },
           false,
         );
