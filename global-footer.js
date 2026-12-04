@@ -618,6 +618,14 @@
     // Update the nav bar button text (desktop nav combo class open-quote-cart nav-bar)
     const navBtn = document.querySelector(".open-quote-cart.nav-bar");
     if (navBtn) navBtn.textContent = getSession() ? "ORDER" : "GET A QUOTE";
+
+    // Guests: give both buttons a real link to /get-a-quote (works without
+    // JS and for AI agents). The click itself is handled in section 2.
+    if (!getSession()) {
+      [mobileBtn, navBtn].forEach(function (btn) {
+        if (btn && btn.tagName === "A") btn.setAttribute("href", "/get-a-quote");
+      });
+    }
   }
 
   function moveCartBtnIntoNavbar() {
@@ -980,7 +988,7 @@
             errEl.className = 'twx-dealer-error twx-msg twx-msg--error';
             form.appendChild(errEl);
           }
-          errEl.textContent = 'Something went wrong. Please call us on 08 6185 1944 or email sales@tillageworx.com';
+          errEl.textContent = 'Something went wrong. Please call us on 08 6185 1944 or email sales@tillageworx.com.au';
         });
     }, true);
   }
@@ -2920,6 +2928,19 @@
       ".open-quote-cart, .open-quote-cart-btn, .quote-main-btn",
     );
     if (openCartBtn) {
+      // Nav "GET A QUOTE" (desktop .nav-bar + mobile menu .mobile) goes to the
+      // /get-a-quote page for guests (Dec 2026: opening the cart looked like a
+      // shopping cart). Logged-in members see "ORDER" and still get the cart.
+      // The cart is still reachable from the cart icon button.
+      const isNavQuoteBtn =
+        openCartBtn.classList.contains("open-quote-cart") &&
+        (openCartBtn.classList.contains("nav-bar") ||
+          openCartBtn.classList.contains("mobile"));
+      if (isNavQuoteBtn && !getSession()) {
+        e.preventDefault();
+        window.location.href = "/get-a-quote";
+        return;
+      }
       e.preventDefault();
       showCart();
       return;

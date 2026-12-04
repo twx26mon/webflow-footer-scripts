@@ -34,7 +34,7 @@ Rules: one gold accent, never a second brand colour. Gold-filled button = the ma
 - Spelling: Australian English (colour, organise, tyre not applicable, "centre").
 - Prices: AUD, shown ex-GST with GST line separate unless the screen says otherwise.
 - Tone: plain, practical, farmer-to-farmer. No hype, no jargon, no emoji in customer-facing UI.
-- Contact details used in error/help text: phone 08 6185 1944, sales@tillageworx.com.
+- Contact details used in error/help text: phone 08 6185 1944, sales@tillageworx.com.au (changed from .com, 4 Dec 2026).
 
 ## Do / Don't
 - DO reuse existing classes/components before making new styling.
