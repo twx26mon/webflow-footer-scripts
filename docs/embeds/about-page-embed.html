@@ -1,0 +1,142 @@
+<!--
+  /about-us page embed: the About page content as real HTML, so Google and
+  AI search tools can read it (before Dec 2026 it was only built by
+  global-footer.js, so without JavaScript the page was empty with no H1).
+
+  How to use:
+  1. In Webflow Designer, open the About Us page.
+  2. Delete the old About content (keep the navbar and footer).
+  3. Add ONE Embed element where the content should go, and paste
+     everything below this comment into it.
+  4. Publish to the .webflow.io preview and check it.
+
+  The styling and animations still come from section 7 of global-footer.js.
+  When the script finds this block (.twx-about) on the page it uses it
+  instead of building its own copy. Change wording here, not in the script.
+  "The Team" section is hidden (display:none), as it was before.
+-->
+<div class="twx-about">
+  <section class="twx-about-hero">
+    <div class="twx-about-eyebrow">Tillageworx — Est. in the paddock</div>
+    <h1 class="twx-about-headline">
+      <span class="word">Parts</span> <span class="word">that</span> <span class="word gold">work.</span><br>
+      <span class="word">People</span> <span class="word">who</span> <span class="word gold">care.</span>
+    </h1>
+    <p class="twx-about-hero-sub">A small team with deep roots in Australian farming. Almost 20 years of experience in wearing parts manufacturing, design and sales.</p>
+    <div class="twx-hero-scroll-hint">Scroll to explore</div>
+  </section>
+
+  <section class="twx-about-section">
+    <div class="twx-section-inner">
+      <div class="twx-section-num twx-fade-up">01</div>
+      <div class="twx-section-content">
+        <span class="twx-section-tag twx-fade-up">Who We Are</span>
+        <div class="twx-gold-line"></div>
+        <h2 class="twx-section-title twx-fade-up">From the paddock.<br>To your machine.</h2>
+        <p class="twx-section-body twx-fade-up">We originate from a <strong>family farming partnership</strong> specialising in broadacre cropping and sheep in Central West NSW. That background isn't just part of our story, it shapes every decision we make.</p>
+        <p class="twx-section-body twx-fade-up">From design to production, we're involved in every step. We listen, we create, we test, and we deliver. <strong>No egos. No sales pressure.</strong> Just people who actually care.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="twx-about-section">
+    <div class="twx-section-inner reversed">
+      <div class="twx-section-num twx-fade-up">02</div>
+      <div class="twx-section-content">
+        <span class="twx-section-tag twx-fade-up">Why We Started</span>
+        <div class="twx-gold-line"></div>
+        <h2 class="twx-section-title twx-fade-up">We saw the gap.<br>We closed it.</h2>
+        <p class="twx-section-body twx-fade-up"><strong>Limited options, high prices and average parts</strong> — that was the reality for Australian farmers. We set out to change it with a high-performance model focused on reducing your cost per hectare.</p>
+        <p class="twx-section-body twx-fade-up">From day one, our objective has been clear: design stronger parts, give better service, and prove that aftermarket gear can not only match OEM performance — <strong>it can be better.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="twx-about-section" style="padding-top:80px;padding-bottom:80px;">
+    <div style="max-width:1100px;margin:0 auto;">
+      <span class="twx-section-tag twx-fade-up" style="text-align:center;display:block;margin-bottom:48px;">What We Stand For</span>
+      <div class="twx-values-grid">
+        <div class="twx-value-card">
+          <span class="twx-value-icon">🌾</span>
+          <div class="twx-value-title">Paddock to Production</div>
+          <div class="twx-value-body">We're involved in every stage — from understanding what farmers actually need in the field, to how the part is designed, tested and manufactured.</div>
+        </div>
+        <div class="twx-value-card" style="transition-delay:0.15s">
+          <span class="twx-value-icon">⚙️</span>
+          <div class="twx-value-title">No Corners Cut</div>
+          <div class="twx-value-body">We test, refine, and only sell parts we'd use ourselves. If something's not right, we fix it. If it works well, we make it better.</div>
+        </div>
+        <div class="twx-value-card" style="transition-delay:0.3s">
+          <span class="twx-value-icon">🤝</span>
+          <div class="twx-value-title">Family, Not Corporate</div>
+          <div class="twx-value-body">Nobody's just a number here. We pick up the phone, listen, and build long-term relationships. We're a family business that genuinely cares.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="twx-about-section">
+    <div class="twx-section-inner">
+      <div class="twx-section-num twx-fade-up">03</div>
+      <div class="twx-section-content">
+        <span class="twx-section-tag twx-fade-up">How We Work</span>
+        <div class="twx-gold-line"></div>
+        <h2 class="twx-section-title twx-fade-up">Simple process.<br>Serious results.</h2>
+        <div class="twx-timeline">
+          <div class="twx-timeline-fill"></div>
+          <div class="twx-timeline-item">
+            <div class="twx-timeline-label">Listen</div>
+            <div class="twx-timeline-text">We talk to farmers. We understand their setup, their challenges, and their goals. Every conversation shapes what we build.</div>
+          </div>
+          <div class="twx-timeline-item">
+            <div class="twx-timeline-label">Design &amp; Test</div>
+            <div class="twx-timeline-text">We design for performance, not just price. Every part is tested in real conditions before it carries the Tillageworx name.</div>
+          </div>
+          <div class="twx-timeline-item">
+            <div class="twx-timeline-label">Deliver</div>
+            <div class="twx-timeline-text">We're not a massive corporation with ten layers of margin between factory and farmer. There's no boardroom setting our margins — just us, making sure you get a fair deal.</div>
+          </div>
+          <div class="twx-timeline-item">
+            <div class="twx-timeline-label">Improve</div>
+            <div class="twx-timeline-text">We don't just copy what's out there — we work with customers to make it better. Continuous refinement is built into everything we do.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="twx-statement">
+    <h2 class="twx-statement-text twx-fade-up">Most aftermarket suppliers <span class="gold">cut corners.</span><br>Most OEM gear <span class="gold">costs a fortune.</span><br>We sit in the <span class="gold">sweet spot.</span></h2>
+    <p class="twx-statement-sub twx-fade-up">Durable parts. Smart pricing. A better cost per hectare for the end user.</p>
+  </div>
+
+  <section class="twx-about-section" style="display: none !important;">
+    <div class="twx-section-inner full center">
+      <div>
+        <span class="twx-section-tag twx-fade-up">The Team</span>
+        <div class="twx-gold-line" style="margin:16px auto 0"></div>
+        <h2 class="twx-section-title twx-fade-up">Meet Tillageworx</h2>
+        <p class="twx-section-body twx-fade-up" style="max-width:560px;margin:0 auto 0">Small team. Deep roots. Big commitment.</p>
+        <div class="twx-team-grid">
+          <div class="twx-team-card">
+            <div class="twx-team-avatar">M</div>
+            <div class="twx-team-name">Mon</div>
+            <div class="twx-team-role">Founder &amp; Director</div>
+            <div class="twx-team-bio">Grew up in Central West NSW on a family farm specialising in broadacre cropping and sheep. Almost 20 years in wearing parts manufacturing and sales.</div>
+          </div>
+          <div class="twx-team-card" style="transition-delay:0.15s">
+            <div class="twx-team-avatar">R</div>
+            <div class="twx-team-name">Roch</div>
+            <div class="twx-team-role">Co-Founder</div>
+            <div class="twx-team-bio">Brings deep technical expertise and a hands-on approach to product development. Closely involved in every stage of design and production.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="twx-about-cta">
+    <div class="twx-about-cta-text">Ready to lower your <span class="gold">cost per hectare?</span></div>
+    <a href="/browse-brands" class="twx-about-cta-btn">Browse Parts →</a>
+  </div>
+</div>

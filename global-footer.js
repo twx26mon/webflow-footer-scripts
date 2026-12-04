@@ -1724,33 +1724,33 @@
 
         <div style="display:flex;gap:12px;margin-bottom:12px;">
           <div style="flex:1;">
-            <label style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">First Name *</label>
+            <label for="twx-gq-first" style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">First Name *</label>
             <input id="twx-gq-first" type="text" placeholder="First name" style="width:100%;padding:9px 11px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:5px;color:#fff;font-size:13px;box-sizing:border-box;font-family:Arial,sans-serif;">
           </div>
           <div style="flex:1;">
-            <label style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Last Name</label>
+            <label for="twx-gq-last" style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Last Name</label>
             <input id="twx-gq-last" type="text" placeholder="Last name" style="width:100%;padding:9px 11px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:5px;color:#fff;font-size:13px;box-sizing:border-box;font-family:Arial,sans-serif;">
           </div>
         </div>
 
         <div style="margin-bottom:12px;">
-          <label style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Email Address *</label>
+          <label for="twx-gq-email" style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Email Address *</label>
           <input id="twx-gq-email" type="email" placeholder="your@email.com" style="width:100%;padding:9px 11px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:5px;color:#fff;font-size:13px;box-sizing:border-box;font-family:Arial,sans-serif;">
         </div>
 
         <div style="display:flex;gap:12px;margin-bottom:12px;">
           <div style="flex:1;">
-            <label style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Phone Number</label>
+            <label for="twx-gq-phone" style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Phone Number</label>
             <input id="twx-gq-phone" type="tel" placeholder="04xx xxx xxx" style="width:100%;padding:9px 11px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:5px;color:#fff;font-size:13px;box-sizing:border-box;font-family:Arial,sans-serif;">
           </div>
           <div style="flex:1;">
-            <label style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Delivery Postcode *</label>
+            <label for="twx-gq-postcode" style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Delivery Postcode *</label>
             <input id="twx-gq-postcode" type="text" placeholder="e.g. 6430" maxlength="4" style="width:100%;padding:9px 11px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:5px;color:#fff;font-size:13px;box-sizing:border-box;font-family:Arial,sans-serif;">
           </div>
         </div>
 
         <div style="margin-bottom:16px;">
-          <label style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Comments / Special Instructions</label>
+          <label for="twx-gq-comments" style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Comments / Special Instructions</label>
           <textarea id="twx-gq-comments" rows="3" placeholder="Any special instructions or questions..." style="width:100%;padding:9px 11px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:5px;color:#fff;font-size:13px;box-sizing:border-box;font-family:Arial,sans-serif;resize:vertical;line-height:1.5;"></textarea>
         </div>
 
@@ -1945,7 +1945,7 @@
         </div>
 
         <div style="margin-bottom:16px;">
-          <label style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Notes / Special Instructions <span style="color:#444;font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+          <label for="twx-mo-notes" style="display:block;font-family:Arial,sans-serif;font-size:10px;color:#888;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Notes / Special Instructions <span style="color:#444;font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
           <textarea id="twx-mo-notes" rows="3" placeholder="Any special delivery instructions, machine details, or questions..." style="width:100%;padding:9px 11px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:5px;color:#fff;font-size:13px;box-sizing:border-box;font-family:Arial,sans-serif;resize:vertical;line-height:1.5;"></textarea>
         </div>
 
@@ -3474,6 +3474,16 @@
     const mkInput = (attrs) => {
       const inp = document.createElement("input");
       Object.entries(attrs).forEach(([k, v]) => inp.setAttribute(k, v));
+      // Placeholder alone isn't a label for screen readers / AI agents
+      // (prefixed so the invoicing and delivery address fields can be told apart)
+      if (attrs.placeholder && !attrs["aria-label"]) {
+        const prefix = /invoice/.test(attrs.id || "")
+          ? "Invoicing "
+          : /delivery/.test(attrs.id || "")
+            ? "Delivery "
+            : "";
+        inp.setAttribute("aria-label", prefix + attrs.placeholder);
+      }
       inp.style.cssText =
         "width:100%;box-sizing:border-box;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:6px;padding:14px 16px;font-size:14px;line-height:1.4;transition:border-color 0.2s,box-shadow 0.2s;margin-bottom:12px";
       inp.addEventListener("focus", () => {
@@ -4598,13 +4608,17 @@
 
   // ── Build the page ──
   function buildAboutPage() {
-    const body = document.querySelector("body");
+    // Since Dec 2026 the About content can live in Webflow as real HTML
+    // (docs/embeds/about-page-embed.html) so Google can read it without JS.
+    // If that block is on the page, just animate it. Otherwise fall back to
+    // building it here (the old way). Once the embed is live, the fallback
+    // HTML below can be deleted.
+    const embedded = document.querySelector(".twx-about");
+    if (embedded) {
+      animateAboutPage(embedded);
+      return;
+    }
 
-    // Find and hide existing about content
-    const existing =
-      document.querySelector(".about-mobile-story") ||
-      document.querySelector("main") ||
-      document.querySelector(".page-wrapper");
     const wrapper = document.createElement("div");
     wrapper.className = "twx-about";
 
@@ -4761,6 +4775,10 @@
         }
       });
 
+    animateAboutPage(wrapper);
+  }
+
+  function animateAboutPage(wrapper) {
     // ── Animations ──
     // Hero word reveal
     setTimeout(() => {
@@ -4889,5 +4907,122 @@
     document.addEventListener("DOMContentLoaded", initNavScroll);
   } else {
     initNavScroll();
+  }
+})();
+
+/* ── 10. MOBILE CALL / QUOTE BAR + FORM FIELD LABELS ──────── */
+(function () {
+  // Sticky bar on phones (767px and under) so Call and Get a Quote are
+  // always on screen. Added Dec 2026 after the SEO audit found neither was
+  // visible on the first screen on mobile (both were inside the hamburger).
+  // Hidden on /get-a-quote and /quote-review (the visitor is already there),
+  // and while the cart panel or mobile menu is open.
+  function initMobileCtaBar() {
+    if (document.getElementById("twx-mobile-cta")) return;
+    const path = window.location.pathname.replace(/\/+$/, "");
+    if (path === "/get-a-quote" || path === "/quote-review") return;
+
+    const style = document.createElement("style");
+    style.textContent = `
+      .twx-mobile-cta { display: none; }
+      @media (max-width: 767px) {
+        .twx-mobile-cta {
+          display: flex;
+          gap: 10px;
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 8000;
+          padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+          background: #0e0e0e;
+          border-top: 1px solid #2a2a2a;
+          box-sizing: border-box;
+        }
+        .twx-mobile-cta a {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          min-height: 48px;
+          border-radius: 6px;
+          font-family: 'Oswald', Arial, sans-serif;
+          font-size: 14px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          text-decoration: none;
+          box-sizing: border-box;
+        }
+        .twx-mobile-cta .twx-mobile-cta-call {
+          border: 1px solid #c2934a;
+          color: #c2934a;
+          background: transparent;
+        }
+        .twx-mobile-cta .twx-mobile-cta-quote {
+          border: 1px solid #c2934a;
+          color: #000;
+          background: #c2934a;
+        }
+        body.twx-has-mobile-cta {
+          padding-bottom: calc(68px + env(safe-area-inset-bottom));
+        }
+        body:has(#quote-cart.open) .twx-mobile-cta,
+        body:has(.mobile-menu-icon.twx-menu-open) .twx-mobile-cta {
+          display: none;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    const bar = document.createElement("div");
+    bar.id = "twx-mobile-cta";
+    bar.className = "twx-mobile-cta";
+    bar.innerHTML = `
+      <a href="tel:0861851944" class="twx-mobile-cta-call" aria-label="Call Tillageworx on 08 6185 1944">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z" fill="currentColor"/></svg>
+        Call
+      </a>
+      <a href="/get-a-quote" class="twx-mobile-cta-quote">Get a Quote</a>
+    `;
+    document.body.appendChild(bar);
+    document.body.classList.add("twx-has-mobile-cta");
+  }
+
+  // Give every visible form field a name that screen readers and AI agents
+  // can read. Webflow's own forms (e.g. the footer newsletter box) only have
+  // placeholder text, which doesn't count as a label. Where a field has no
+  // <label> and no aria-label, copy its placeholder into aria-label.
+  // Honeypots (aria-hidden / tabindex -1) are skipped so bots aren't helped.
+  function labelUnlabelledFields() {
+    const skipTypes = ["hidden", "submit", "button", "checkbox", "radio", "reset", "image"];
+    document.querySelectorAll("input, textarea, select").forEach(function (el) {
+      if (skipTypes.indexOf((el.type || "").toLowerCase()) !== -1) return;
+      if (el.getAttribute("aria-hidden") === "true") return;
+      if (el.getAttribute("tabindex") === "-1") return;
+      if (el.hasAttribute("aria-label") || el.hasAttribute("aria-labelledby")) return;
+      if (el.labels && el.labels.length) return;
+      const text = (el.getAttribute("placeholder") || el.getAttribute("data-name") || "")
+        .replace(/\.+$/, "")
+        .trim();
+      if (text) el.setAttribute("aria-label", text);
+    });
+  }
+
+  function init() {
+    initMobileCtaBar();
+    labelUnlabelledFields();
+    // Some forms (e.g. the /quote-review address fields) are built by other
+    // sections after page load, so label again once everything has settled.
+    window.addEventListener("load", function () {
+      setTimeout(labelUnlabelledFields, 500);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
 })();
