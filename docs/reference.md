@@ -133,6 +133,7 @@ _Website-only reference for `webflow-footer-scripts` (Webflow site, `global-foot
 
 ## `global-footer.js` — section map
 
+- **Section -1** (staging only until merged) — portal-offline switch. Reads `https://twx-zoho-proxy.monica-6b5.workers.dev/status`, caches the answer in `localStorage` key `twx_portal_status` (24 h), exposes `window.TWX_PORTAL` (`isClosed()`, `showNotice()`, wording helpers). Closed = banner, notice on portal links, both `getSession()` copies return null.
 - **Section 0** — price gating (`GATING_ENABLED` toggle), `gateProductCards()`, `gatePartsTemplate()`, info bar auth injection (`injectInfoBarAuth()`), mobile nav functions, nav active state helpers. One IIFE.
   - On Sale / New Price helpers (added 9 Sep 2026): `readPriceStatus()` / `readHiddenNewPrice()` read the hidden `.hidden-price-status`/`.hidden-new-price` elements (see "What's already built (website)" above for why); `priceChangeMarkup()` builds the was/now price HTML with the SALE/NEW PRICE badge; `setButtonLabel()` sets an Add to Quote/Order button's visible text *without* destroying those hidden children — use this, never a bare `btn.textContent = ...`, on any element that might carry them (see gotchas).
   - `injectInfoBarAuth()` — injects auth links into BOTH desktop info bar AND `.nav-menu-mobile` panel
@@ -181,6 +182,60 @@ Key cart behaviours:
 - **Newsletter CTA** (added 19 Jul 2026) — class overrides for the locked newsletter Component: `.bottom-cta-container`, `.newsletter-title strong.about`, `.card-text`, `.text-field.w-input` (+ `::placeholder`, `:focus`), `.btn-primary.w-button` (+ `:hover`), `.w-form-done`/`.w-form-fail`; `@media (max-width: 767px)` stacks the container and makes the input/button full-width. See gotchas for the "can't edit a locked Component" pattern.
 
 `quote-cart-site-head-code.css` in the same repo is the reference copy of CSS currently pasted into Webflow Site Settings → Head Code. Edit it there first, then paste into Webflow manually. On mobile, `.open-quote-cart-btn` is `position: static` (JS moves it into navbar).
+
+## Staging to live runbook (portal-offline build, 26 Dec 2026)
+
+Folder for git steps: `C:\dev\webflow-footer-scripts` (PowerShell). Use `curl.exe`, not `curl`. What `staging` holds that `main` doesn't: three code commits `05f8d1b`, `5113a1d`, `6270388` (only `global-footer.js` and `docs/brand.md` change; `global-styles.css` is untouched, so the head CSS link never needs changing), plus one "Docs:" commit on top that only touches `CLAUDE.md` and `docs/reference.md` (this runbook). The merge brings all four to `main`. The preview URL below is pinned to `6270388`, which is still correct: the docs commit doesn't change `global-footer.js`.
+
+**A. Preview on the real Webflow site (webflow.io only)**
+1. Webflow → Site settings → Custom code → Footer code. Replace the line
+   `<script src="https://empty-cake-b32dtwx-assets.monica-6b5.workers.dev/global-footer.js"></script>`
+   with
+   `<script src="https://cdn.jsdelivr.net/gh/twx26mon/webflow-footer-scripts@62703887ae6f3ca837e3a664082082d5a46299a0/global-footer.js"></script>`
+   Save. Leave the head CSS link alone.
+2. Publish, and in the publish box tick ONLY `tillageworx.webflow.io`. Untick `www.tillageworx.com.au` and `tillageworx.com.au`. (Publishing to the real domains with this URL in place would put the test version in front of customers.)
+3. Open `https://tillageworx.webflow.io` in a private window. Check the footer script really is the test one: DevTools (F12) → Console → `typeof window.TWX_PORTAL` must say `"object"` (the old script says `"undefined"`). If not, hard reload or open a fresh private window.
+4. The Worker says `open` today, so the preview looks normal. Normal-state check, on a computer and a phone (390px wide, or DevTools device mode): nav shows GET A QUOTE for guests (the cart icon still opens the cart); sign in with a real test account: prices show and the cart says ORDER; add a part and open the cart; the mobile menu opens and closes; the bottom Call / Get a Quote bar shows on the phone; no red errors in the Console.
+5. To SEE the closed state without touching the Worker: Console → `localStorage.setItem("twx_portal_status", JSON.stringify({portal:"closed",orders:"email",at:Date.now()}))`. Then block the live answer so it can't overwrite that: DevTools → Ctrl+Shift+P → type "Show Network request blocking" → Enter → add the pattern `twx-zoho-proxy.monica-6b5.workers.dev/status` (keep DevTools open). Reload. Expect: gold banner at the top, Customer login / sign-up / portal links show the offline notice, signed-in users look signed out (no prices), cart is a guest quote cart. Check phone width too.
+6. **Preview off:** clear the fake state (Console: `localStorage.removeItem("twx_portal_status"); sessionStorage.clear()`) and remove the request-blocking entry. Then in Webflow put the footer back to the `empty-cake…/global-footer.js` line from step 1, Save, and publish `tillageworx.webflow.io` again (tick only webflow.io, or all if you have other changes ready). Check: the page source of `https://tillageworx.webflow.io` shows `empty-cake-b32dtwx-assets` and not `jsdelivr`.
+   Never publish to the real domains while the jsDelivr line is in the footer.
+
+**B. Merge to live (do after the preview passes, before 30 Dec)**
+`main` is LIVE: the `empty-cake` Worker serves it from GitHub on every request. Nothing needs a jsDelivr purge or a version number in Webflow; the footer already points at the Worker, which sends `Cache-Control: no-store`.
+```
+cd C:\dev\webflow-footer-scripts
+git fetch origin
+git status -sb
+git checkout main
+git pull --ff-only origin main
+git merge --ff-only staging
+git log --oneline -4
+git push origin main
+git checkout staging
+```
+- `git status -sb` (run on `staging`) should show `## staging...origin/staging` with no "ahead" or "behind", and only the untracked `HANDOVER.md` and `tillageworx.com.au-audit/` (never `git add` them). Any ` M` file means something is uncommitted: stop and ask.
+- `git merge --ff-only staging` refuses to do anything odd: if it errors, stop and ask.
+- `git log --oneline -5` after the merge should show, newest first: the "Docs:" commit, `6270388`, `5113a1d`, `05f8d1b`, then `9903f26`. (Five lines, with `9903f26` last.)
+- GitHub's raw file server can hold an old copy for a few minutes (up to about 5), so allow that long before judging.
+
+**C. Prove the live site runs the new script**
+1. `curl.exe -s https://empty-cake-b32dtwx-assets.monica-6b5.workers.dev/global-footer.js | Select-String -SimpleMatch "twx_portal_status" -Quiet` → `True` (it is `False` on the old script). (Before the merge the live file is 204,924 bytes; after, 217,344 bytes: see the Network tab size in step 2.)
+2. Browser, private window, `https://www.tillageworx.com.au`: Console → `typeof window.TWX_PORTAL` → `"object"`. Network tab → `global-footer.js` request goes to `empty-cake-b32dtwx-assets` and is about 217 kB.
+3. `curl.exe -s https://twx-zoho-proxy.monica-6b5.workers.dev/status` still `{"portal":"open","orders":"zoho"}` until the Worker is flipped, so visitors see no change yet.
+
+**D. Undo quickly**
+Only valid straight after the merge in B, before anything else is added to `main`. It reverts the three code commits (`9903f26..6270388`) and deliberately leaves the "Docs:" commit alone, so this runbook stays on `main`. No Webflow change needed. It adds new "revert" commits (does not erase history) and is live within minutes:
+```
+cd C:\dev\webflow-footer-scripts
+git checkout main
+git pull --ff-only origin main
+git revert --no-edit 9903f26..6270388
+git push origin main
+git checkout staging
+```
+Then run section C step 1: it must say `False` again. (If the Worker has already been flipped to `closed` before you undo, the old script ignores it: signed-in members could place orders that the Worker refuses with the offline message, so flip the Worker back first or at the same time: portal repo `docs/reference.md` → "Switching back".)
+
+---
 
 ## SEO audit (4 Dec 2026)
 

@@ -1,7 +1,7 @@
 # Tillageworx Website Scripts - Claude Code brief
 
 > **Repo: `webflow-footer-scripts` (public website code). Folder: `C:\dev\webflow-footer-scripts`. Branches: `main` (live), `staging` (test).**
-> Updated 4 Dec 2026. Detailed reference: `docs/reference.md`. Look and wording: `docs/brand.md`.
+> Updated 26 Dec 2026. Detailed reference: `docs/reference.md`. Look and wording: `docs/brand.md`.
 
 ## Wrong-window check (do this first, every session)
 This repo is ONLY the JS/CSS injected into the public Webflow site www.tillageworx.com.au: `global-footer.js`, `global-styles.css`.
@@ -58,13 +58,14 @@ Follow `docs/brand.md`: gold `#C2934A`, black backgrounds, "Customer Accounts" w
 - Don't use the dead `code-embed-6`; cart panel is JS-created.
 
 ## Current priorities
-0. Portal follow-up (portal window): "QUOTE REQUEST" (`snapshot: WEBFLOW`) / "ORDER" (`PORTAL`) email labels and reply-to were built and tested there on 1 Dec 2026; confirm committed and deployed. Follow up any real customers whose quotes/orders failed before the wizard Zoho ID fix (failure emails list the cart). Open website questions: should "Add to Quote" on a part already in the cart keep its quantity (it resets to 1)? Should Quote Review quantities be typeable?
+0. **Merge `staging` to `main` before 30 Dec 2026** (after Moni's preview). It is 4 commits: `05f8d1b` (nav GET A QUOTE for guests, email `.com.au`), `5113a1d` (portal-offline switch), `6270388` (no "team has been notified" wording), plus a "Docs:" commit holding the runbook. All pushed to `origin/staging` 26 Dec; `main` still `9903f26`. Exact preview/merge/proof/undo steps: `docs/reference.md` → "Staging to live runbook". The portal's 1 Jan switch-over only works once this is live. Also: follow up any real customers whose quotes/orders failed before the wizard Zoho ID fix (failure emails list the cart). Open website questions: should "Add to Quote" on a part already in the cart keep its quantity (it resets to 1)? Should Quote Review quantities be typeable?
 1. Watch for spam now that Webflow form notifications are off. If spam arrives via Worker emails, add Cloudflare Turnstile (portal window). Portal follow-up: `/testimonial-form` should 400 on a malformed email instead of 500 (see reference gotchas).
-2. SEO audit follow-ups (4 Dec 2026, see reference "SEO audit"; local folder `tillageworx.com.au-audit/`, untracked). Next: nav "GET A QUOTE" → `/get-a-quote`? (cart still via cart icon); Webflow quick wins (titles/descriptions CSV, Organization schema, sitemap/robots, eager LCP images, one H1 per page, alt text); pricing-in-source decision (blocks Product schema); confirm GBP location (Dubbo pin vs Perth).
+2. SEO audit follow-ups (4 Dec 2026, see reference "SEO audit"; local folder `tillageworx.com.au-audit/`, untracked). Next: Webflow quick wins (titles/descriptions CSV, Organization schema, sitemap/robots, eager LCP images, one H1 per page, alt text); pricing-in-source decision (blocks Product schema); confirm GBP location (Dubbo pin vs Perth).
 3. Housekeeping: remove leftover `#quote-form-block` references (JS + CSS) and the About fallback HTML in section 7; add inline `<style>` for the mobile info-header flash (see reference); delete old `ON SALE` Switch field on Parts CMS (Webflow refused: "used in bindings", look for a leftover in a Brands template code-embed); add `.gitignore`; remove stray file from folder.
 4. Backlog: cart-abandonment alert (needs Cloudflare KV + Cron, design in portal `docs/reference.md`).
 
 ## Recently shipped (3-4 lines each)
+- NOT LIVE YET: on `staging` only (pushed 26 Dec 2026, `5113a1d`, `6270388`). Section -1 in `global-footer.js` reads the Worker's `GET /status`; while `portal` is `closed` it shows a banner, turns login/sign-up/portal links into a notice, treats everyone as signed out (guest quote cart, no prices), and reports a failed order honestly (no "our team has been notified"). Worker side is live in the portal repo; live `/status` is `open`/`zoho` so nothing changes for visitors until the Worker is flipped.
 - SEO audit round 1 live, 4 Dec 2026 (`8132ce5`). Mobile sticky Call / Get a Quote bar; form fields labelled for screen readers/AI; About page now real HTML via Webflow embed (`docs/embeds/about-page-embed.html`). In Webflow: spam-target Footer "Quote Request Form" and `code-embed-6` deleted, Tawk chat removed.
 - Cart fixes live, 1 Dec 2026 (`5885013`, `3f2f997`). Machine wizard was dropping `zoho_id`, so no Sales Order was created; saved carts are repaired on load. Typed quantities now save, wizard rows use the cart's − / + control, "Add All" uses the row quantities, and cart + Quote Review reject badly formed emails.
 - `/get-a-quote` form live, 1 Dec 2026 (`a738f25`). `initGetQuoteForm()` builds it in JS; brand/model/size from the CMS machine lists. Posts `form: 'quote'` to `/contact-form` (portal `b9eeba1`). Also fixed the quote-review T&C link (`/terms-conditions`).
