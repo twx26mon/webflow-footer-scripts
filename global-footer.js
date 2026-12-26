@@ -38,6 +38,227 @@
      #qr-submit-btn                           — form submit button (is an <a> tag)
    ============================================================ */
 
+/* ── -1. PORTAL STATUS — the "portal offline" switch ────────
+   The switch itself lives in the Worker (twx-zoho-proxy, wrangler.toml):
+   GET /status → { portal: "open"|"closed", orders: "zoho"|"email" }.
+   While portal is "closed" this module:
+     - makes getSession() (both copies below) return null, so everyone gets
+       the normal quote cart and no prices, even if they were signed in;
+     - shows a slim banner (can be closed) at the top of every page;
+     - turns every click on a login / sign-up / portal link into a notice.
+   The answer is cached in localStorage so pages don't flash the wrong state;
+   if the status can't be fetched, the last cached answer is kept (24 hours
+   at most) and with no cache the site behaves as "open". If the portal
+   state changes, the page reloads once to show the right version. */
+(function () {
+  "use strict";
+
+  var STATUS_URL = "https://twx-zoho-proxy.monica-6b5.workers.dev/status";
+  var CACHE_KEY = "twx_portal_status";
+  var RELOAD_KEY = "twx_portal_status_reloaded";
+  var BANNER_KEY = "twx_portal_banner_dismissed";
+  var CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+  var QUOTE_URL = "/get-a-quote";
+  var PHONE_TEXT = "08 6185 1944";
+  var PHONE_HREF = "tel:0861851944";
+
+  var state = { portal: "open", orders: "zoho" };
+
+  function get(store, key) { try { return store.getItem(key); } catch (e) { return null; } }
+  function set(store, key, value) { try { store.setItem(key, value); } catch (e) {} }
+  function del(store, key) { try { store.removeItem(key); } catch (e) {} }
+
+  function clean(data) {
+    return {
+      portal: data && data.portal === "closed" ? "closed" : "open",
+      orders: data && data.orders === "email" ? "email" : "zoho",
+    };
+  }
+
+  try {
+    var cached = JSON.parse(get(localStorage, CACHE_KEY) || "null");
+    if (cached && cached.at && Date.now() - cached.at < CACHE_MAX_AGE_MS) state = clean(cached);
+  } catch (e) {}
+
+  /* ── Public helpers (used by the sections below) ── */
+  function isClosed() { return state.portal === "closed"; }
+  function ordersByEmail() { return state.orders === "email"; }
+
+  // Wording for the member order screens. When orders are emailed (not put
+  // into Zoho) there is no sales order to accept, so the text must not say so.
+  function orderIntro() {
+    return ordersByEmail()
+      ? "Once we receive your order request, we'll email you a quote, including freight. We will always do our best to source the most affordable, reliable freight option."
+      : "Once we receive your order request, we'll send you a sales order, including freight, for you to accept. We will always do our best to source the most affordable, reliable freight option.";
+  }
+  function orderDoneTitle() { return ordersByEmail() ? "Order Request Sent!" : "Order Submitted!"; }
+  function cartProceedNote() {
+    return ordersByEmail() ? "Click proceed to send your order request." : "Click proceed to confirm your Sales Order.";
+  }
+
+  /* ── The agreed sentence, built with DOM calls (no HTML strings) ── */
+  function addLink(parent, text, href, color) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.textContent = text;
+    a.style.cssText = "color:" + color + ";text-decoration:underline;";
+    parent.appendChild(a);
+  }
+  function buildMessage(parent, linkColor) {
+    parent.appendChild(document.createTextNode("Our customer portal is offline while we upgrade. Need pricing or parts? "));
+    addLink(parent, "Send us a quote request", QUOTE_URL, linkColor);
+    parent.appendChild(document.createTextNode(" and we'll email you back, or call "));
+    addLink(parent, PHONE_TEXT, PHONE_HREF, linkColor);
+    parent.appendChild(document.createTextNode("."));
+  }
+
+  /* ── Notice shown instead of login / sign-up ── */
+  function showNotice() {
+    if (document.getElementById("twx-portal-notice")) return;
+    var previousFocus = document.activeElement;
+
+    var overlay = document.createElement("div");
+    overlay.id = "twx-portal-notice";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "twx-portal-notice-title");
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;";
+
+    var card = document.createElement("div");
+    card.style.cssText = "background:#111;border:1px solid #2a2a2a;border-radius:12px;width:100%;max-width:420px;padding:28px 24px;position:relative;box-sizing:border-box;text-align:center;";
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", "Close");
+    closeBtn.textContent = "×";
+    closeBtn.style.cssText = "position:absolute;top:10px;right:14px;background:none;border:none;color:#888;font-size:26px;cursor:pointer;line-height:1;padding:4px;font-family:Arial,sans-serif;";
+
+    var title = document.createElement("div");
+    title.id = "twx-portal-notice-title";
+    title.textContent = "Customer Accounts are offline";
+    title.style.cssText = "font-family:'Oswald',Arial,sans-serif;color:#c2934a;font-size:18px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;";
+
+    var text = document.createElement("p");
+    text.style.cssText = "font-family:Arial,sans-serif;color:#ccc;font-size:14px;line-height:1.6;margin:0 0 20px;";
+    buildMessage(text, "#c2934a");
+
+    var cta = document.createElement("a");
+    cta.href = QUOTE_URL;
+    cta.textContent = "Send a quote request";
+    cta.style.cssText = "display:block;background:#c2934a;color:#111;font-family:Arial,sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:13px 16px;border-radius:6px;";
+
+    card.appendChild(closeBtn);
+    card.appendChild(title);
+    card.appendChild(text);
+    card.appendChild(cta);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    closeBtn.focus();
+
+    function close() {
+      document.removeEventListener("keydown", onKey, true);
+      overlay.remove();
+      if (previousFocus && previousFocus.focus) previousFocus.focus();
+    }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", onKey, true);
+    closeBtn.addEventListener("click", close);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+  }
+
+  /* ── Slim banner at the top of the page (can be closed for the visit) ── */
+  function showBanner() {
+    if (get(sessionStorage, BANNER_KEY) || document.getElementById("twx-portal-banner")) return;
+    var bar = document.createElement("div");
+    bar.id = "twx-portal-banner";
+    bar.setAttribute("role", "status");
+    bar.style.cssText = "position:relative;background:#111;border-bottom:1px solid #c2934a;color:#ddd;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;text-align:center;padding:8px 38px 8px 12px;z-index:9000;";
+    buildMessage(bar, "#c2934a");
+
+    var x = document.createElement("button");
+    x.type = "button";
+    x.setAttribute("aria-label", "Close this message");
+    x.textContent = "×";
+    x.style.cssText = "position:absolute;top:50%;right:8px;transform:translateY(-50%);background:none;border:none;color:#aaa;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;font-family:Arial,sans-serif;";
+    x.addEventListener("click", function () {
+      set(sessionStorage, BANNER_KEY, "1");
+      bar.remove();
+      document.documentElement.style.overflowAnchor = "";
+    });
+    bar.appendChild(x);
+    // Directly under the sticky header, so nothing above it moves (putting it
+    // at the very top made the browser scroll the page down by its height and
+    // hide it). Pages without that header get it at the top of the page.
+    var wasAtTop = (window.pageYOffset || 0) < 2;
+    // Switch off the browser's scroll anchoring for the page: otherwise it
+    // nudges a visitor at the top down by the banner's height, which hides
+    // the banner. (Only runs while the portal is closed.)
+    document.documentElement.style.overflowAnchor = "none";
+    var nav = document.querySelector("section.navbar");
+    if (nav && nav.parentNode) nav.parentNode.insertBefore(bar, nav.nextSibling);
+    else document.body.insertBefore(bar, document.body.firstChild);
+    void bar.offsetHeight;
+    if (wasAtTop && window.pageYOffset > 0) window.scrollTo(0, 0);
+  }
+
+  /* ── Any click on a portal / login / sign-up link shows the notice ── */
+  function isPortalLink(href) {
+    var u;
+    try { u = new URL(href, window.location.href); } catch (e) { return false; }
+    if (u.hostname === "customers.tillageworx.com.au") return true;
+    return u.hostname === window.location.hostname && /^\/(login|signup)(\/|$)/.test(u.pathname);
+  }
+  document.addEventListener("click", function (e) {
+    if (!isClosed() || !e.target || !e.target.closest) return;
+    var a = e.target.closest("a[href]");
+    if (a && isPortalLink(a.getAttribute("href") || "")) {
+      e.preventDefault();
+      e.stopPropagation();
+      showNotice();
+    }
+  }, true);
+
+  function whenReady(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  whenReady(function () { if (isClosed()) showBanner(); });
+
+  /* ── Ask the Worker for the current answer ── */
+  function refresh() {
+    if (!window.fetch) return;
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
+    fetch(STATUS_URL, ctrl ? { signal: ctrl.signal } : {})
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        clearTimeout(timer);
+        if (!data) return;
+        var next = clean(data);
+        set(localStorage, CACHE_KEY, JSON.stringify({ portal: next.portal, orders: next.orders, at: Date.now() }));
+        var portalChanged = next.portal !== state.portal;
+        state = next;
+        if (!portalChanged) { del(sessionStorage, RELOAD_KEY); return; }
+        // Reload once so the page is built in the right state.
+        if (!get(sessionStorage, RELOAD_KEY)) {
+          set(sessionStorage, RELOAD_KEY, "1");
+          window.location.reload();
+        }
+      })
+      .catch(function () { clearTimeout(timer); });
+  }
+  refresh();
+
+  window.TWX_PORTAL = {
+    isClosed: isClosed,
+    ordersByEmail: ordersByEmail,
+    showNotice: showNotice,
+    orderIntro: orderIntro,
+    orderDoneTitle: orderDoneTitle,
+    cartProceedNote: cartProceedNote,
+  };
+})();
+
 /* ── 0. CUSTOMER ACCOUNT — price gating ──────────────────── */
 (function () {
   const SUPABASE_URL = "https://srgndcoiobilpwbliwgn.supabase.co";
@@ -62,6 +283,8 @@
 
   function getSession() {
     try {
+      // Portal closed: treat everyone as signed out (guest quote cart, no prices).
+      if (window.TWX_PORTAL && window.TWX_PORTAL.isClosed()) return null;
       const raw = localStorage.getItem("sb-srgndcoiobilpwbliwgn-auth-token");
       if (!raw) return null;
       const parsed = JSON.parse(raw);
@@ -1290,6 +1513,8 @@
 
   function getSession() {
     try {
+      // Portal closed: treat everyone as signed out (guest quote cart, no prices).
+      if (window.TWX_PORTAL && window.TWX_PORTAL.isClosed()) return null;
       const raw = localStorage.getItem("sb-srgndcoiobilpwbliwgn-auth-token");
       if (!raw) return null;
       const parsed = JSON.parse(raw);
@@ -1850,7 +2075,7 @@
             <div class="twx-msg" style="margin:0 0 16px !important;">
               <div class="twx-msg-title">Quote submitted</div>
               <p>Thanks ${escapeHtml(firstNameVal)}! We'll email a quote with freight included ASAP.</p>
-              <p>Check your inbox at ${escapeHtml(emailVal)}</p>
+              <p>We'll send it to ${escapeHtml(emailVal)}</p>
               <p>Questions? Call us on <a href="tel:0861851944">08 6185 1944</a></p>
             </div>
             <button type="button" id="twx-gq-done" style="width:100%;background:#1e1e1e;border:1px solid #2a2a2a;border-radius:0;color:#aaa;font-family:Arial,sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:12px 32px;cursor:pointer;">Close</button>
@@ -1871,7 +2096,11 @@
   /* ── Member order modal ── */
   function openMemberOrderModal() {
     const session = getSession();
-    if (!session) { window.location.href = "/login?return=" + encodeURIComponent(window.location.href); return; }
+    if (!session) {
+      if (window.TWX_PORTAL && window.TWX_PORTAL.isClosed()) { window.TWX_PORTAL.showNotice(); return; }
+      window.location.href = "/login?return=" + encodeURIComponent(window.location.href);
+      return;
+    }
 
     const existing = document.getElementById("twx-mo-modal");
     if (existing) existing.remove();
@@ -1926,7 +2155,7 @@
         <button id="twx-mo-close" type="button" style="position:absolute;top:12px;right:14px;background:none;border:none;color:#555;font-size:26px;cursor:pointer;line-height:1;padding:0;font-family:Arial,sans-serif;">×</button>
 
         <div style="font-family:'Oswald',Arial,sans-serif;color:#c2934a;font-size:18px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">Place Your Order</div>
-        <div style="font-family:Arial,sans-serif;color:#686868;font-size:13px;margin-bottom:20px;line-height:1.5;">Once we receive your order request, we'll send you a sales order, including freight, for you to accept. We will always do our best to source the most affordable, reliable freight option.</div>
+        <div style="font-family:Arial,sans-serif;color:#686868;font-size:13px;margin-bottom:20px;line-height:1.5;">${window.TWX_PORTAL ? window.TWX_PORTAL.orderIntro() : "Once we receive your order request, we'll send you a sales order, including freight, for you to accept. We will always do our best to source the most affordable, reliable freight option."}</div>
 
         <div style="margin-bottom:16px;background:#0e0e0e;border:1px solid #1e1e1e;border-radius:8px;padding:12px 14px;">
           <div style="font-family:'Oswald',Arial,sans-serif;font-size:10px;color:#c2934a;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px;">YOUR ORDER (${cartCount} item${cartCount !== 1 ? "s" : ""})</div>
@@ -1981,7 +2210,11 @@
 
     document.getElementById("twx-mo-submit").addEventListener("click", async function () {
       const sess = getSession();
-      if (!sess) { window.location.href = "/login?return=" + encodeURIComponent(window.location.href); return; }
+      if (!sess) {
+        if (window.TWX_PORTAL && window.TWX_PORTAL.isClosed()) { window.TWX_PORTAL.showNotice(); return; }
+        window.location.href = "/login?return=" + encodeURIComponent(window.location.href);
+        return;
+      }
 
       const meta = sess.user?.user_metadata || {};
       const notesVal = document.getElementById("twx-mo-notes")?.value?.trim() || "";
@@ -2070,9 +2303,9 @@
           const modalInner = modal.querySelector("div");
           modalInner.innerHTML = `
             <button id="twx-mo-success-close" type="button" style="position:absolute;top:12px;right:14px;background:none;border:none;color:#555;font-size:26px;cursor:pointer;line-height:1;padding:0;font-family:Arial,sans-serif;">×</button>
-            <div style="font-family:'Oswald',Arial,sans-serif;color:#c2934a;font-size:18px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">Order Submitted!</div>
+            <div style="font-family:'Oswald',Arial,sans-serif;color:#c2934a;font-size:18px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">${window.TWX_PORTAL ? window.TWX_PORTAL.orderDoneTitle() : "Order Submitted!"}</div>
             <p style="font-family:Arial,sans-serif;color:#686868;font-size:13px;margin-bottom:20px;line-height:1.6;">
-              Once we receive your order request, we'll send you a sales order, including freight, for you to accept. We will always do our best to source the most affordable, reliable freight option.
+              ${window.TWX_PORTAL ? window.TWX_PORTAL.orderIntro() : "Once we receive your order request, we'll send you a sales order, including freight, for you to accept. We will always do our best to source the most affordable, reliable freight option."}
             </p>
             <div style="margin-bottom:12px;background:#0e0e0e;border:1px solid #1e1e1e;border-radius:8px;padding:12px 14px;">
               <div style="font-family:'Oswald',Arial,sans-serif;font-size:10px;color:#c2934a;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px;">YOUR ORDER (${submittedCart.length} ITEM${submittedCart.length !== 1 ? "S" : ""})</div>
@@ -2136,7 +2369,7 @@
     }
 
     if (cartInfoEl) cartInfoEl.innerHTML = getSession()
-      ? `<p style="font-family:Arial,sans-serif;font-size:12px;color:#686868;margin:8px 0 0;line-height:1.5;">Click proceed to confirm your Sales Order.</p>`
+      ? `<p style="font-family:Arial,sans-serif;font-size:12px;color:#686868;margin:8px 0 0;line-height:1.5;">${window.TWX_PORTAL ? window.TWX_PORTAL.cartProceedNote() : "Click proceed to confirm your Sales Order."}</p>`
       : `<p style="font-family:Arial,sans-serif;font-size:12px;color:#686868;margin:8px 0 0;line-height:1.5;">Click proceed to submit a Quote request.</p>`;
 
     const fragment = document.createDocumentFragment();
@@ -2715,7 +2948,9 @@
     if (!DOM.cart) return;
     // ── Personalise cart header with customer's first name ──
     try {
-      const raw = localStorage.getItem("sb-srgndcoiobilpwbliwgn-auth-token");
+      const raw = (window.TWX_PORTAL && window.TWX_PORTAL.isClosed())
+        ? null
+        : localStorage.getItem("sb-srgndcoiobilpwbliwgn-auth-token");
       if (raw) {
         const session = JSON.parse(raw);
         const firstName = session?.user?.user_metadata?.first_name;
